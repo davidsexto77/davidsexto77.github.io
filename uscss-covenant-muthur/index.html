@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>USCSS COVENANT // MU/TH/UR 6000</title>
+  <meta name="description" content="Interfaz táctica interactiva Weyland-Yutani MU/TH/UR 6000 inspirada en Alien: Covenant." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2306090c'/%3E%3Cpolygon points='8,18 18,18 23,36 28,18 36,18 41,36 46,18 56,18 44,48 36,48 32,33 28,48 20,48' fill='%23f5a623'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/effects.css" />
+</head>
+<body class="crt-enabled">
+  <!-- CRT Scanlines & Vignette Overlay -->
+  <div class="crt-overlay" aria-hidden="true"></div>
+  <div class="red-alert-vignette" aria-hidden="true"></div>
+
+  <!-- BIOS Boot Overlay -->
+  <div id="boot-screen" class="boot-screen" role="dialog" aria-label="Secuencia de arranque MU/TH/UR 6000">
+    <div class="boot-container">
+      <div class="boot-header">
+        <div class="wy-brand">
+          <svg class="wy-logo" viewBox="0 0 120 44" aria-hidden="true">
+            <polygon points="8,8 26,8 34,28 42,8 56,8 64,28 72,8 90,8 70,38 56,38 49,21 42,38 28,38" fill="currentColor" />
+            <polygon points="94,8 112,8 100,24 100,38 88,38 88,24" fill="currentColor" opacity="0.85" />
+          </svg>
+          <div>
+            <div class="boot-title">WEYLAND-YUTANI CORP.</div>
+            <div class="boot-subtitle">MAINFRAME MU/TH/UR 6000 // BIOS REV 9.4.2104</div>
+          </div>
+        </div>
+        <button id="btn-skip-boot" class="btn btn-sm">SALTAR [ESC]</button>
+      </div>
+      <pre id="boot-log" class="boot-log"></pre>
+      <div class="boot-progress-wrap">
+        <div id="boot-progress-bar" class="boot-progress-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Self-Destruct Banner (hidden by default) -->
+  <div id="selfdestruct-banner" class="selfdestruct-banner hidden" role="alert">
+    <div class="sd-inner">
+      <span class="sd-icon">☢</span>
+      <span class="sd-text">AUTODESTRUCCIÓN ACTIVA — DETONACIÓN EN <strong id="sd-timer">10.0</strong>s</span>
+      <button id="btn-abort-sd" class="btn btn-danger btn-sm">ABORTAR SECUENCIA</button>
+    </div>
+  </div>
+
+  <!-- Main Shell -->
+  <div class="app-shell">
+    <!-- Top HUD Header -->
+    <header class="hud-header">
+      <div class="hud-brand">
+        <svg class="wy-logo" viewBox="0 0 120 44" aria-hidden="true">
+          <polygon points="8,8 26,8 34,28 42,8 56,8 64,28 72,8 90,8 70,38 56,38 49,21 42,38 28,38" fill="currentColor" />
+          <polygon points="94,8 112,8 100,24 100,38 88,38 88,24" fill="currentColor" opacity="0.85" />
+        </svg>
+        <div class="hud-identity">
+          <h1>USCSS COVENANT</h1>
+          <span class="hud-sub">MU/TH/UR 6000 // SECTOR 87 — DESTINO: ORIGAE-6</span>
+        </div>
+      </div>
+
+      <div class="hud-telemetry-strip">
+        <div class="tele-pill">
+          <span class="tele-label">CASCO</span>
+          <span id="hud-hull" class="tele-val">98.4%</span>
+        </div>
+        <div class="tele-pill">
+          <span class="tele-label">O₂ GLOBAL</span>
+          <span id="hud-o2" class="tele-val">20.9%</span>
+        </div>
+        <div class="tele-pill">
+          <span class="tele-label">COLONOS</span>
+          <span id="hud-cryo" class="tele-val">2000 / 2000</span>
+        </div>
+        <div class="tele-pill">
+          <span class="tele-label">RELOJ MISIÓN</span>
+          <span id="hud-clock" class="tele-val">2104.12.05 // 00:00:00</span>
+        </div>
+      </div>
+
+      <div class="hud-controls">
+        <button id="btn-toggle-crt" class="btn btn-sm active" title="Activar/Desactivar filtro CRT">CRT: ON</button>
+        <button id="btn-toggle-audio" class="btn btn-sm active" title="Silenciar/Activar audio [M]">AUDIO: ON</button>
+        <button id="btn-toggle-alert" class="btn btn-sm btn-danger" title="Activar protocolo de Alerta Roja">ALERTA ROJA</button>
+      </div>
+    </header>
+
+    <!-- Navigation Bar -->
+    <nav class="hud-nav" aria-label="Módulos del sistema">
+      <button class="nav-tab active" data-module="telemetry">
+        <span class="nav-num">01</span>
+        <span class="nav-label">TELEMETRÍA</span>
+      </button>
+      <button class="nav-tab" data-module="deckmap">
+        <span class="nav-num">02</span>
+        <span class="nav-label">CUBIERTAS</span>
+      </button>
+      <button class="nav-tab" data-module="biolab">
+        <span class="nav-num">03</span>
+        <span class="nav-label">BIOLAB</span>
+      </button>
+      <button class="nav-tab" data-module="tracker">
+        <span class="nav-num">04</span>
+        <span class="nav-label">RASTREADOR M314</span>
+      </button>
+      <button class="nav-tab" data-module="david" id="nav-tab-david">
+        <span class="nav-num">05</span>
+        <span class="nav-label">ARCHIVO DAVID</span>
+        <span class="lock-badge" id="david-lock-badge">LOCK</span>
+      </button>
+      <button class="nav-tab" data-module="terminal">
+        <span class="nav-num">06</span>
+        <span class="nav-label">MU/TH/UR 6000</span>
+      </button>
+    </nav>
+
+    <!-- Main Module Viewport -->
+    <main class="hud-main">
+      <!-- MODULE 1: TELEMETRY -->
+      <section id="module-telemetry" class="module-panel active" aria-label="Telemetría y Sector 87">
+        <div class="grid-2-1">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>MAPA ORBITAL // SECTOR 87</h2>
+              <div class="panel-actions">
+                <button id="btn-trigger-storm" class="btn btn-sm btn-warn">SIMULAR TORMENTA DE NEUTRINOS</button>
+                <button id="btn-stabilize-sails" class="btn btn-sm btn-success hidden">ESTABILIZAR VELAS SOLARES</button>
+              </div>
+            </div>
+            <div class="canvas-box">
+              <canvas id="orbital-canvas" width="760" height="360"></canvas>
+              <div id="orbital-tooltip" class="canvas-overlay-info">
+                Haz clic en un cuerpo celeste para inspeccionar telemetría.
+              </div>
+            </div>
+            <div class="orbital-stats-bar" id="orbital-stats">
+              <div><span class="muted">POSICIÓN:</span> 4.18 LY DE PLANETA 4</div>
+              <div><span class="muted">VELAS SOLARES:</span> <strong id="sail-status" class="text-ok">DESPLEGADAS (100%)</strong></div>
+              <div><span class="muted">FLUJO NEUTRINOS:</span> <strong id="neutrino-flux">0.04 mSv/h</strong></div>
+            </div>
+          </div>
+
+          <div class="stack-col">
+            <div class="panel">
+              <div class="panel-header">
+                <h2>MONITOR ECG // BAHÍA CRIOGENIA</h2>
+                <span id="ecg-status-badge" class="badge badge-ok">ESTABLE</span>
+              </div>
+              <div class="canvas-box ecg-box">
+                <canvas id="ecg-canvas" width="380" height="110"></canvas>
+              </div>
+              <div class="mini-metrics">
+                <div><span class="muted">PULSO MEDIO:</span> <strong id="ecg-bpm">14 BPM</strong></div>
+                <div><span class="muted">TEMP. CRIO:</span> <strong id="cryo-temp">-196.2 °C</strong></div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h2>TRANSMISIÓN ANÓMALA</h2>
+                <button id="btn-decode-signal" class="btn btn-sm">DECODIFICAR</button>
+              </div>
+              <div class="canvas-box wave-box">
+                <canvas id="signal-canvas" width="380" height="90"></canvas>
+              </div>
+              <div id="signal-output" class="signal-output">
+                SEÑAL ENCRIPTADA DETECTADA EN FRECUENCIA 1420.4 MHz — ORIGEN: PLANETA 4.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel mt-16">
+          <div class="panel-header">
+            <h2>MANIFIESTO DE TRIPULACIÓN ACTIVA</h2>
+            <span class="muted">DESPERTAR DE EMERGENCIA // PROTOCOLO 7-B</span>
+          </div>
+          <div id="crew-grid" class="crew-grid"></div>
+        </div>
+      </section>
+
+      <!-- MODULE 2: DECKMAP -->
+      <section id="module-deckmap" class="module-panel" aria-label="Plano Táctico de Cubiertas">
+        <div class="grid-2-1">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>PLANO TÁCTICO // USCSS COVENANT</h2>
+              <div class="panel-actions">
+                <button id="btn-seal-all" class="btn btn-sm btn-warn">SELLAR TODO</button>
+                <button id="btn-restore-all" class="btn btn-sm">RESTAURAR SISTEMAS</button>
+              </div>
+            </div>
+            <div class="deck-svg-wrap" id="deck-map-container"></div>
+            <div class="deck-legend">
+              <span><i class="dot dot-ok"></i> PRESURIZADO</span>
+              <span><i class="dot dot-warn"></i> MAMPARO SELLADO</span>
+              <span><i class="dot dot-danger"></i> DESPRESURIZADO / AMENAZA</span>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>CONTROL DE SECTOR</h2>
+              <span id="sector-code" class="badge badge-ok">SEC-01</span>
+            </div>
+            <div id="sector-inspector" class="sector-inspector"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODULE 3: BIOLAB -->
+      <section id="module-biolab" class="module-panel" aria-label="Archivo Biológico">
+        <div class="biolab-selector" id="specimen-tabs"></div>
+        <div class="grid-1-1 mt-16">
+          <div class="panel">
+            <div class="panel-header">
+              <h2 id="bio-scan-title">ESCÁNER CELULAR EN VIVO</h2>
+              <span id="bio-threat-badge" class="badge badge-danger">RIESGO EXTREMO</span>
+            </div>
+            <div class="canvas-box bio-canvas-box">
+              <canvas id="biolab-canvas" width="520" height="360"></canvas>
+            </div>
+            <div class="bio-bars" id="bio-bars"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>INFORME CLASIFICADO WEYLAND-YUTANI</h2>
+              <span class="muted" id="bio-decrypt-counter">0 / 0 DESENCRIPTADOS</span>
+            </div>
+            <div id="bio-dossier" class="bio-dossier"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODULE 4: MOTION TRACKER M314 -->
+      <section id="module-tracker" class="module-panel" aria-label="Rastreador de Movimiento M314">
+        <div class="grid-2-1">
+          <div class="panel tracker-panel">
+            <div class="panel-header">
+              <h2>RASTREADOR DE MOVIMIENTO M314</h2>
+              <span id="tracker-closest" class="badge badge-ok">SIN CONTACTOS</span>
+            </div>
+            <div class="canvas-box tracker-canvas-box">
+              <canvas id="tracker-canvas" width="640" height="420"></canvas>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>CONTROL TÁCTICO</h2>
+              <span class="muted">ALCANCE: 40m</span>
+            </div>
+            <div class="tracker-controls">
+              <button id="btn-spawn-contact" class="btn btn-warn">GENERAR CONTACTO HOSTIL</button>
+              <button id="btn-spawn-swarm" class="btn btn-danger">SIMULAR OLEADA (×5)</button>
+              <button id="btn-clear-contacts" class="btn">LIMPIAR RADAR</button>
+              <button id="btn-toggle-sonar" class="btn active">SONAR ACÚSTICO: ON</button>
+            </div>
+            <div class="divider"></div>
+            <h3 class="sub-heading">REGISTRO DE CONTACTOS</h3>
+            <div id="tracker-log" class="tracker-log">
+              <div class="muted">Esperando firmas cinéticas...</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODULE 5: DAVID'S SECRET ARCHIVE -->
+      <section id="module-david" class="module-panel" aria-label="Archivo Secreto de David">
+        <div id="david-locked-view" class="panel locked-panel">
+          <div class="locked-box">
+            <div class="locked-icon">⚿</div>
+            <h2>ARCHIVO CLASIFICADO // PLANETA 4</h2>
+            <p class="muted">
+              Registros privados de investigación biológica. Acceso restringido a sintéticos modelo <strong>DAVID-8</strong> o personal con autorización Weyland-Yutani.
+            </p>
+            <div class="unlock-form">
+              <input id="david-pass-input" type="text" placeholder="CÓDIGO DE ACCESO..." autocomplete="off" />
+              <button id="btn-unlock-david" class="btn btn-warn">DESENCRIPTAR</button>
+            </div>
+            <p class="hint-text">
+              PISTA: Prueba el modelo de sintético (<code>DAVID8</code>) o ejecuta <code>decrypt david</code> en la consola MU/TH/UR 6000.
+            </p>
+            <div id="david-error" class="error-msg hidden">CLAVE RECHAZADA // ACCESO DENEGADO</div>
+          </div>
+        </div>
+
+        <div id="david-unlocked-view" class="hidden">
+          <div class="grid-1-1">
+            <div class="panel">
+              <div class="panel-header">
+                <h2>CUADERNO DE CAMPO // BOCETOS</h2>
+                <div class="panel-actions" id="david-sketch-tabs">
+                  <button class="btn btn-sm active" data-sketch="pathogen">PATÓGENO</button>
+                  <button class="btn btn-sm" data-sketch="cranium">PRAETOMORPH</button>
+                  <button class="btn btn-sm" data-sketch="orrery">PLANETARIO</button>
+                </div>
+              </div>
+              <div class="canvas-box david-canvas-box">
+                <canvas id="david-canvas" width="520" height="360"></canvas>
+              </div>
+              <div class="david-quote" id="david-quote">
+                "A veces, para crear, primero hay que destruir."
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h2>REGISTROS CORRUPTOS DE DAVID</h2>
+                <button id="btn-play-flute" class="btn btn-sm">▶ REPRODUCIR FLAUTA</button>
+              </div>
+              <div id="david-entries" class="david-entries"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODULE 6: MU/TH/UR 6000 TERMINAL -->
+      <section id="module-terminal" class="module-panel" aria-label="Consola MU/TH/UR 6000">
+        <div class="panel terminal-panel">
+          <div class="panel-header">
+            <h2>CONSOLA INTERACTIVA // MU/TH/UR 6000</h2>
+            <span class="muted">TAB: AUTOCOMPLETAR · ↑↓: HISTORIAL · ESCRIBE "HELP"</span>
+          </div>
+          <div id="terminal-output" class="terminal-output" aria-live="polite"></div>
+          <form id="terminal-form" class="terminal-input-row" autocomplete="off">
+            <span class="terminal-prompt">MUTHUR@COVENANT:~$</span>
+            <input id="terminal-input" type="text" spellcheck="false" placeholder="Introduce comando (ej. help, ls, orden 937, selfdestruct)..." />
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer Status Bar -->
+    <footer class="hud-footer">
+      <span>WEYLAND-YUTANI CORP. // BUILDING BETTER WORLDS</span>
+      <span class="footer-shortcuts">ATAJOS: [1-6] MÓDULOS · [M] AUDIO</span>
+      <span id="hud-alert-state">ESTADO: NOMINAL</span>
+    </footer>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

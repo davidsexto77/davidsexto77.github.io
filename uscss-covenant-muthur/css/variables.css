@@ -1,0 +1,36 @@
+:root {
+  --bg-deep: #06090c;
+  --bg-panel: rgba(11, 17, 23, 0.88);
+  --bg-panel-solid: #0b1117;
+  --bg-elevated: rgba(18, 28, 36, 0.92);
+
+  --accent: #39ff9e;
+  --accent-dim: rgba(57, 255, 158, 0.16);
+  --accent-border: rgba(57, 255, 158, 0.32);
+
+  --amber: #f5a623;
+  --amber-dim: rgba(245, 166, 35, 0.15);
+
+  --danger: #ff3547;
+  --danger-dim: rgba(255, 53, 71, 0.18);
+
+  --text-main: #d8f3e6;
+  --text-muted: #6e9183;
+
+  --font-mono: 'Share Tech Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-display: 'Orbitron', 'Share Tech Mono', sans-serif;
+
+  --radius: 4px;
+  --glow: 0 0 14px rgba(57, 255, 158, 0.25);
+  --transition: 0.2s ease;
+}
+
+/* Red Alert Theme Override */
+body.red-alert {
+  --accent: #ff3547;
+  --accent-dim: rgba(255, 53, 71, 0.18);
+  --accent-border: rgba(255, 53, 71, 0.5);
+  --text-main: #ffe1e4;
+  --text-muted: #b86f77;
+  --glow: 0 0 18px rgba(255, 53, 71, 0.4);
+}
